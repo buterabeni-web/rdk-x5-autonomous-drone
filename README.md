@@ -1,12 +1,12 @@
-# RDK X5 Autonomous Drone
+# Lawn Scout — AI Lawn-Health Scanner on an RDK X5 Drone
 
 My project for the **Robotics Dream Keeper Challenge — 2026 Winter** by D-Robotics.
 
 ## Project Goal
 
-Build an **autonomous drone** that uses **onboard AI and vision** on the **D-Robotics RDK X5** to navigate and fly safely in complex environments such as **hilly terrain**, supporting **agriculture**, **mapping**, and **emergency response**.
+Find **stressed grass** and **bare soil** on lawns, sports fields and small farm plots using AI running entirely on the **D-Robotics RDK X5**, mounted on a drone. A custom segmentation model runs on the **BPU**, the **MTF-01** lidar measures each problem in m², and the results are combined into a map of the lawn, with no GPS and no internet.
 
-All perception and decision-making run on the drone itself, using the RDK X5's **BPU** for accelerated AI inference, so the drone can operate where connectivity is limited.
+The final demo is a handheld scan with the drone hardware (propellers removed). Pilot-flown scanning comes next, and autonomous flight is the long-term goal.
 
 ## Hardware
 
@@ -114,3 +114,37 @@ https://github.com/user-attachments/assets/206f594d-c7a0-4acc-b9b2-ef0c5b23fccf
 
 - Code in this repository: MIT License
 - Stock YOLO models and examples: D-Robotics TogetheROS.Bot
+
+- ## Stage 2 — Build
+
+**Project:** Lawn Scout finds stressed grass and bare soil on lawns and fields using AI on the RDK X5, measures each problem in m², and maps it, with no GPS and no internet. The final demo is a handheld scan with the drone hardware; flight comes next.
+
+| Deliverable | Link |
+|---|---|
+| Proposal (concept, users, targets, innovation) | [docs/PROPOSAL.md](docs/PROPOSAL.md) |
+| Architecture (data flow, modules, compute, ROS 2 graph) | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Engineering plan (BOM, risks, repo structure) | [docs/ENGINEERING_PLAN.md](docs/ENGINEERING_PLAN.md) |
+| Roadmap to the final demo | [ROADMAP.md](ROADMAP.md) |
+| Hardware CAD (RDK deck, MTF-01 plate) | [cad/](cad/) |
+  
+### Built and tested in Stage 2
+
+- **Lawn health on the board (HSV baseline):** grid analysis, outlined problem areas, and a live browser view at 640 × 480 from the USB camera, with camera-specific thresholds.
+  ![HSV outline: yellow patch](images/hsv_outline_yellow_patch.jpg)
+  ![HSV outline: dry area](images/hsv_outline_dry_area.jpg)
+  ![HSV grid: % green per cell](images/hsv_grid_dry_area.jpg)
+- **Hardware design:** printed RDK X5 deck on the frame's rear poles and stacked M3 standoffs; printed window plate for the MTF-01.
+- **Sensors bought:** MicoAir MTF-01 optical flow + lidar and a 6S 8000 mAh battery.
+
+```mermaid
+flowchart LR
+    C[USB camera] --> D[hobot_codec]
+    D --> S[[BPU: lawn segmentation]]
+    D --> B[[BPU: COCO bottles / people]]
+    M[MTF-01 height + flow] --> A
+    S --> A[lawn_analyzer<br/>% and m²]
+    B --> A
+    A --> MAP[lawn_mapper]
+    A --> UI[web UI :8080]
+```
+
